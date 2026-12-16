@@ -15,6 +15,7 @@ import {KnowledgeOrb} from './props/KnowledgeOrb';
 
 import {Expression} from './characters/expressions';
 import {Animation} from './characters/animationTypes';
+import {PREVIEW_VISEMES, Viseme} from './characters/visemeTypes';
 import {InteractionEvent} from './characters/interactionTypes';
 import {
   getActiveInteractions,
@@ -169,6 +170,25 @@ export const StudioPreview: React.FC = () => {
     (interaction) => interaction.prop === 'knowledge-orb',
   );
 
+  // Temporary deterministic lip-sync preview.
+  const getPreviewViseme = (
+    animation: Animation,
+    characterOffset: number,
+  ): Viseme => {
+    if (animation !== 'talk' && animation !== 'explain') {
+      return 'REST';
+    }
+
+    const index =
+      Math.floor((frame + characterOffset) / 6) %
+      PREVIEW_VISEMES.length;
+
+    return PREVIEW_VISEMES[index];
+  };
+
+  const professorViseme = getPreviewViseme(professorAnimation, 0);
+  const buddyViseme = getPreviewViseme(buddyAnimation, 17);
+
   const titleOpacity = interpolate(
     frame,
     [0, 20, 260, 300],
@@ -212,6 +232,7 @@ export const StudioPreview: React.FC = () => {
           animation={professorAnimation}
           transitionFrom={professorTransitionFrom}
           transitionProgress={professorTransitionProgress}
+          viseme={professorViseme}
         />
 
         <Buddy
@@ -220,6 +241,7 @@ export const StudioPreview: React.FC = () => {
           animation={buddyAnimation}
           transitionFrom={buddyTransitionFrom}
           transitionProgress={buddyTransitionProgress}
+          viseme={buddyViseme}
         />
       </ThreeCanvas>
 

@@ -3,6 +3,7 @@ import {mat, COLORS} from './materials';
 import {ExpressionFace, Expression} from './expressions';
 import {Animation} from './animationTypes';
 import {getBlendedAnimationPose} from './animationController';
+import {Viseme} from './visemeTypes';
 
 type Props = {
   frame: number;
@@ -10,6 +11,7 @@ type Props = {
   animation?: Animation;
   transitionFrom?: Animation;
   transitionProgress?: number;
+  viseme?: Viseme;
 };
 
 export const Buddy: React.FC<Props> = ({
@@ -18,6 +20,7 @@ export const Buddy: React.FC<Props> = ({
   animation = 'idle',
   transitionFrom,
   transitionProgress = 1,
+  viseme = 'REST',
 }) => {
   const pose = getBlendedAnimationPose(
     transitionFrom ?? animation,
@@ -55,7 +58,7 @@ export const Buddy: React.FC<Props> = ({
         {mat(COLORS.gold)}
       </mesh>
 
-      <ExpressionFace expression={expression} character="buddy" />
+      <ExpressionFace expression={expression} character="buddy" frame={frame} viseme={viseme} />
 
       {/* Chest panel */}
       <mesh position={[0, -0.36, 0.47]} scale={[0.32, 0.25, 0.07]}>

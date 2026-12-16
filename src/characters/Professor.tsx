@@ -3,6 +3,7 @@ import {mat, COLORS} from './materials';
 import {ExpressionFace, Expression} from './expressions';
 import {Animation} from './animationTypes';
 import {getBlendedAnimationPose} from './animationController';
+import {Viseme} from './visemeTypes';
 
 type Props = {
   frame: number;
@@ -10,6 +11,7 @@ type Props = {
   animation?: Animation;
   transitionFrom?: Animation;
   transitionProgress?: number;
+  viseme?: Viseme;
 };
 
 export const Professor: React.FC<Props> = ({
@@ -18,6 +20,7 @@ export const Professor: React.FC<Props> = ({
   animation = 'idle',
   transitionFrom,
   transitionProgress = 1,
+  viseme = 'REST',
 }) => {
   const pose = getBlendedAnimationPose(
     transitionFrom ?? animation,
@@ -92,7 +95,7 @@ export const Professor: React.FC<Props> = ({
         {mat('#49352D', 0.45)}
       </mesh>
 
-      <ExpressionFace expression={expression} character="professor" />
+      <ExpressionFace expression={expression} character="professor" frame={frame} viseme={viseme} />
 
       {/* Left arm */}
       <group
