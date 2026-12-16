@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "remotion studio src/index.ts",
-    "render:test": "remotion render src/index.ts StudioPreview out/studio-preview.mp4 --frames=0-149 --scale=0.5 --concurrency=1 --gl=swangle",
+    "render:test": "remotion render src/index.ts StudioPreview out/studio-preview.mp4 --frames=0-299 --scale=0.5 --concurrency=1 --gl=swangle",
     "render": "remotion render src/index.ts StudioPreview out/studio-preview.mp4 --concurrency=1 --gl=angle"
   },
   "repository": {

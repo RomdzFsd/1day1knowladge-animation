@@ -1,21 +1,26 @@
 import React from 'react';
 import {mat, COLORS} from './materials';
 import {ExpressionFace, Expression} from './expressions';
+import {Animation} from './animationTypes';
+import {getAnimationPose} from './animationController';
 
 type Props = {
   frame: number;
   expression?: Expression;
+  animation?: Animation;
 };
 
-export const Buddy: React.FC<Props> = ({frame, expression = 'happy'}) => {
-  const bob = Math.sin(frame / 10 + 1) * 0.09;
-  const tilt = Math.sin(frame / 17) * 0.10;
-  const armWave = Math.sin(frame / 9) * 0.12;
+export const Buddy: React.FC<Props> = ({
+  frame,
+  expression = 'happy',
+  animation = 'idle',
+}) => {
+  const pose = getAnimationPose(animation, frame, 'buddy');
 
   return (
     <group
-      position={[1.05, -0.55 + bob, 0]}
-      rotation={[0, 0, tilt]}
+      position={[1.05, -0.55 + pose.bodyY, 0]}
+      rotation={[0, 0, pose.bodyRotation]}
     >
       {/* Main body */}
       <mesh position={[0, -0.35, 0]} scale={[0.76, 0.90, 0.50]}>
@@ -40,7 +45,6 @@ export const Buddy: React.FC<Props> = ({frame, expression = 'happy'}) => {
         {mat(COLORS.gold)}
       </mesh>
 
-      {/* Reusable facial expressions */}
       <ExpressionFace expression={expression} character="buddy" />
 
       {/* Chest panel */}
@@ -49,18 +53,20 @@ export const Buddy: React.FC<Props> = ({frame, expression = 'happy'}) => {
         {mat('#8BF0DF')}
       </mesh>
 
-      {/* Chest indicator */}
       <mesh position={[0, -0.36, 0.54]}>
         <sphereGeometry args={[0.075, 12, 10]} />
         {mat(COLORS.gold)}
       </mesh>
 
-      {/* Arms */}
-      {[-0.72, 0.72].map((x, i) => (
+      {/* Animated arms */}
+      {[
+        {x: -0.72, rotation: pose.leftArmRotation},
+        {x: 0.72, rotation: pose.rightArmRotation},
+      ].map(({x, rotation}) => (
         <group
           key={x}
           position={[x, -0.40, 0]}
-          rotation={[0, 0, (i === 0 ? 1 : -1) * (0.3 + armWave)]}
+          rotation={[0, 0, rotation]}
         >
           <mesh scale={[0.23, 0.52, 0.23]}>
             <sphereGeometry args={[1, 14, 12]} />
@@ -69,12 +75,21 @@ export const Buddy: React.FC<Props> = ({frame, expression = 'happy'}) => {
         </group>
       ))}
 
-      {/* Feet */}
-      {[-0.35, 0.35].map((x) => (
-        <mesh key={x} position={[x, -1.18, 0]} scale={[0.27, 0.20, 0.30]}>
-          <sphereGeometry args={[1, 14, 12]} />
-          {mat(COLORS.cyanDark)}
-        </mesh>
+      {/* Animated feet */}
+      {[
+        {x: -0.35, rotation: pose.leftLegRotation},
+        {x: 0.35, rotation: pose.rightLegRotation},
+      ].map(({x, rotation}) => (
+        <group
+          key={x}
+          position={[x, -1.18, 0]}
+          rotation={[0, 0, rotation]}
+        >
+          <mesh scale={[0.27, 0.20, 0.30]}>
+            <sphereGeometry args={[1, 14, 12]} />
+            {mat(COLORS.cyanDark)}
+          </mesh>
+        </group>
       ))}
     </group>
   );

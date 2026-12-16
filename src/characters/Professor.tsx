@@ -1,18 +1,27 @@
 import React from 'react';
 import {mat, COLORS} from './materials';
 import {ExpressionFace, Expression} from './expressions';
+import {Animation} from './animationTypes';
+import {getAnimationPose} from './animationController';
 
 type Props = {
   frame: number;
   expression?: Expression;
+  animation?: Animation;
 };
 
-export const Professor: React.FC<Props> = ({frame, expression = 'happy'}) => {
-  const bob = Math.sin(frame / 12) * 0.055;
-  const wave = Math.sin(frame / 9) * 0.20;
+export const Professor: React.FC<Props> = ({
+  frame,
+  expression = 'happy',
+  animation = 'idle',
+}) => {
+  const pose = getAnimationPose(animation, frame, 'professor');
 
   return (
-    <group position={[-1.05, -0.55 + bob, 0]}>
+    <group
+      position={[-1.05, -0.55 + pose.bodyY, 0]}
+      rotation={[0, 0, pose.bodyRotation]}
+    >
       {/* Coat body */}
       <mesh position={[0, -0.65, 0]} scale={[0.68, 0.88, 0.43]}>
         <sphereGeometry args={[1, 20, 16]} />
@@ -55,49 +64,42 @@ export const Professor: React.FC<Props> = ({frame, expression = 'happy'}) => {
         {mat(COLORS.hair)}
       </mesh>
 
-      {/* Hair fringe */}
       <mesh position={[0, 0.77, 0.39]} scale={[0.48, 0.13, 0.15]}>
         <sphereGeometry args={[1, 16, 10]} />
         {mat(COLORS.hair)}
       </mesh>
 
-      {/* Glasses frames */}
+      {/* Glasses */}
       {[-0.22, 0.22].map((x) => (
-        <mesh
-          key={x}
-          position={[x, 0.53, 0.615]}
-          rotation={[0, 0, 0]}
-        >
+        <mesh key={x} position={[x, 0.53, 0.615]}>
           <torusGeometry args={[0.145, 0.025, 8, 24]} />
           {mat('#49352D', 0.45)}
         </mesh>
       ))}
 
-      {/* Glasses bridge */}
       <mesh position={[0, 0.53, 0.615]} scale={[0.10, 0.025, 0.025]}>
         <sphereGeometry args={[1, 12, 8]} />
         {mat('#49352D', 0.45)}
       </mesh>
 
-      {/* Eyes */}
       <ExpressionFace expression={expression} character="professor" />
 
-      {/* Nose */}
-      <mesh position={[0, 0.34, 0.57]} scale={[0.10, 0.12, 0.08]}>
-        <sphereGeometry args={[1, 12, 10]} />
-        {mat('#EAA77F')}
-      </mesh>
-
       {/* Left arm */}
-      <group position={[-0.64, -0.45, 0]} rotation={[0, 0, wave]}>
+      <group
+        position={[-0.64, -0.45, 0]}
+        rotation={[0, 0, pose.leftArmRotation]}
+      >
         <mesh scale={[0.22, 0.55, 0.22]}>
           <sphereGeometry args={[1, 14, 12]} />
           {mat(COLORS.coat)}
         </mesh>
       </group>
 
-      {/* Right arm and hand */}
-      <group position={[0.64, -0.45, 0]} rotation={[0, 0, -wave - 0.25]}>
+      {/* Right arm */}
+      <group
+        position={[0.64, -0.45, 0]}
+        rotation={[0, 0, pose.rightArmRotation]}
+      >
         <mesh scale={[0.22, 0.55, 0.22]}>
           <sphereGeometry args={[1, 14, 12]} />
           {mat(COLORS.coat)}
@@ -108,14 +110,21 @@ export const Professor: React.FC<Props> = ({frame, expression = 'happy'}) => {
         </mesh>
       </group>
 
-      {/* Legs and shoes */}
-      {[-0.32, 0.32].map((x) => (
-        <group key={x} position={[x, -1.40, 0]}>
-          <mesh scale={[0.24, 0.36, 0.27]}>
+      {/* Animated legs and shoes */}
+      {[
+        {x: -0.32, rotation: pose.leftLegRotation},
+        {x: 0.32, rotation: pose.rightLegRotation},
+      ].map(({x, rotation}) => (
+        <group
+          key={x}
+          position={[x, -1.20, 0]}
+          rotation={[0, 0, rotation]}
+        >
+          <mesh position={[0, -0.20, 0]} scale={[0.24, 0.36, 0.27]}>
             <sphereGeometry args={[1, 14, 12]} />
             {mat(COLORS.trousers)}
           </mesh>
-          <mesh position={[0, -0.22, 0.08]} scale={[0.27, 0.14, 0.38]}>
+          <mesh position={[0, -0.42, 0.08]} scale={[0.27, 0.14, 0.38]}>
             <sphereGeometry args={[1, 14, 10]} />
             {mat('#25283A')}
           </mesh>

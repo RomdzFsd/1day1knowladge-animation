@@ -10,10 +10,28 @@ import {Professor} from './characters/Professor';
 import {Buddy} from './characters/Buddy';
 import {mat} from './characters/materials';
 import {Expression} from './characters/expressions';
+import {Animation} from './characters/animationTypes';
 
 export const StudioPreview: React.FC = () => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
+
+  const animations: Animation[] = [
+    'idle',
+    'walk',
+    'run',
+    'talk',
+    'explain',
+    'point',
+    'jump',
+    'fall',
+    'laugh',
+    'react',
+  ];
+
+  const animation = animations[
+    Math.floor(frame / 30) % animations.length
+  ];
 
   const expressions: Expression[] = [
     'happy',
@@ -78,11 +96,13 @@ export const StudioPreview: React.FC = () => {
         <Professor
           frame={frame}
           expression={professorExpression}
+          animation={animation}
         />
 
         <Buddy
           frame={frame}
           expression={buddyExpression}
+          animation={animation}
         />
 
         <mesh position={[0, -2.35, -1]}>
