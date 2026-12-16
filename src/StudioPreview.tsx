@@ -15,7 +15,9 @@ import {KnowledgeOrb} from './props/KnowledgeOrb';
 
 import {Expression} from './characters/expressions';
 import {Animation} from './characters/animationTypes';
-import {PREVIEW_VISEMES, Viseme} from './characters/visemeTypes';
+import {VisemeCue} from './audio/audioTypes';
+import {getVisemeAtFrame} from './audio/lipSyncController';
+import {NarrationAudio} from './audio/NarrationAudio';
 import {InteractionEvent} from './characters/interactionTypes';
 import {
   getActiveInteractions,
@@ -170,24 +172,36 @@ export const StudioPreview: React.FC = () => {
     (interaction) => interaction.prop === 'knowledge-orb',
   );
 
-  // Temporary deterministic lip-sync preview.
-  const getPreviewViseme = (
-    animation: Animation,
-    characterOffset: number,
-  ): Viseme => {
-    if (animation !== 'talk' && animation !== 'explain') {
-      return 'REST';
-    }
+  // Temporary cue timeline for testing lip-sync timing.
+  const visemeCues: VisemeCue[] = [
+    {character: 'professor', startFrame: 30, endFrame: 38, viseme: 'AA'},
+    {character: 'professor', startFrame: 38, endFrame: 46, viseme: 'EE'},
+    {character: 'professor', startFrame: 46, endFrame: 54, viseme: 'FV'},
+    {character: 'professor', startFrame: 54, endFrame: 62, viseme: 'MBP'},
+    {character: 'professor', startFrame: 62, endFrame: 72, viseme: 'OO'},
+    {character: 'professor', startFrame: 72, endFrame: 82, viseme: 'AA'},
 
-    const index =
-      Math.floor((frame + characterOffset) / 6) %
-      PREVIEW_VISEMES.length;
+    {character: 'buddy', startFrame: 110, endFrame: 118, viseme: 'OO'},
+    {character: 'buddy', startFrame: 118, endFrame: 126, viseme: 'AA'},
+    {character: 'buddy', startFrame: 126, endFrame: 134, viseme: 'EE'},
+    {character: 'buddy', startFrame: 134, endFrame: 142, viseme: 'MBP'},
+    {character: 'buddy', startFrame: 142, endFrame: 152, viseme: 'FV'},
+  ];
 
-    return PREVIEW_VISEMES[index];
-  };
+  const professorViseme = getVisemeAtFrame(
+    frame,
+    'professor',
+    visemeCues,
+  );
 
-  const professorViseme = getPreviewViseme(professorAnimation, 0);
-  const buddyViseme = getPreviewViseme(buddyAnimation, 17);
+  const buddyViseme = getVisemeAtFrame(
+    frame,
+    'buddy',
+    visemeCues,
+  );
+
+  // Set to 'audio/narration.mp3' after adding a narration file.
+  const narrationSrc: string | undefined = undefined;
 
   const titleOpacity = interpolate(
     frame,
@@ -208,6 +222,8 @@ export const StudioPreview: React.FC = () => {
         fontFamily: 'Arial, sans-serif',
       }}
     >
+      <NarrationAudio src={narrationSrc} />
+
       <ThreeCanvas
         width={width}
         height={height}
