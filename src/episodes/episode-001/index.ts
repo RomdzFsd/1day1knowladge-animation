@@ -1,7 +1,9 @@
+import {episode001Assets} from './assets';
 import type {EpisodeDefinition} from '../episodeTypes';
 
 export const episode001: EpisodeDefinition = {
   id: 'episode-001',
+  assets: episode001Assets,
   version: 1,
   title: 'The Knowledge Begins',
   description: 'A short development episode for testing the episode data model.',

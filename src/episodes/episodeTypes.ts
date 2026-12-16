@@ -1,6 +1,7 @@
 import type {Animation, CharacterType} from '../characters/animationTypes';
 import type {Expression} from '../characters/expressions';
 import type {Viseme} from '../characters/visemeTypes';
+import type {EpisodeAssetManifest} from '../assets/assetTypes';
 
 export type EpisodeId = string;
 export type SceneId = string;
@@ -39,5 +40,6 @@ export type EpisodeDefinition = {
   width: number;
   height: number;
   durationInFrames: number;
+  assets: EpisodeAssetManifest;
   scenes: EpisodeScene[];
 };
