@@ -3,6 +3,11 @@ import {Animation, AnimationPose, CharacterType} from './animationTypes';
 const clamp01 = (value: number) =>
   Math.max(0, Math.min(1, value));
 
+const smoothstep = (value: number) => {
+  const t = clamp01(value);
+  return t * t * (3 - 2 * t);
+};
+
 export const getAnimationPose = (
   animation: Animation,
   frame: number,
@@ -107,5 +112,55 @@ export const getAnimationPose = (
     }
   }
 
+  // Small secondary movement keeps calm poses from feeling frozen.
+  if (
+    animation === 'idle' ||
+    animation === 'talk' ||
+    animation === 'explain' ||
+    animation === 'point'
+  ) {
+    const personalityOffset = buddy ? 0.8 : 0;
+    const breathing = Math.sin(phase * 1.7 + personalityOffset);
+    const sway = Math.sin(phase * 0.85 + personalityOffset);
+
+    pose.bodyY += breathing * 0.012;
+    pose.bodyRotation += sway * 0.009;
+  }
+
   return pose;
+};
+
+export const blendAnimationPoses = (
+  from: AnimationPose,
+  to: AnimationPose,
+  progress: number
+): AnimationPose => {
+  const t = smoothstep(progress);
+
+  return {
+    bodyY: from.bodyY + (to.bodyY - from.bodyY) * t,
+    bodyRotation:
+      from.bodyRotation + (to.bodyRotation - from.bodyRotation) * t,
+    leftArmRotation:
+      from.leftArmRotation + (to.leftArmRotation - from.leftArmRotation) * t,
+    rightArmRotation:
+      from.rightArmRotation + (to.rightArmRotation - from.rightArmRotation) * t,
+    leftLegRotation:
+      from.leftLegRotation + (to.leftLegRotation - from.leftLegRotation) * t,
+    rightLegRotation:
+      from.rightLegRotation + (to.rightLegRotation - from.rightLegRotation) * t,
+  };
+};
+
+export const getBlendedAnimationPose = (
+  fromAnimation: Animation,
+  toAnimation: Animation,
+  frame: number,
+  character: CharacterType,
+  progress: number
+): AnimationPose => {
+  const fromPose = getAnimationPose(fromAnimation, frame, character);
+  const toPose = getAnimationPose(toAnimation, frame, character);
+
+  return blendAnimationPoses(fromPose, toPose, progress);
 };

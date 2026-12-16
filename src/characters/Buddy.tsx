@@ -2,20 +2,30 @@ import React from 'react';
 import {mat, COLORS} from './materials';
 import {ExpressionFace, Expression} from './expressions';
 import {Animation} from './animationTypes';
-import {getAnimationPose} from './animationController';
+import {getBlendedAnimationPose} from './animationController';
 
 type Props = {
   frame: number;
   expression?: Expression;
   animation?: Animation;
+  transitionFrom?: Animation;
+  transitionProgress?: number;
 };
 
 export const Buddy: React.FC<Props> = ({
   frame,
   expression = 'happy',
   animation = 'idle',
+  transitionFrom,
+  transitionProgress = 1,
 }) => {
-  const pose = getAnimationPose(animation, frame, 'buddy');
+  const pose = getBlendedAnimationPose(
+    transitionFrom ?? animation,
+    animation,
+    frame,
+    'buddy',
+    transitionProgress,
+  );
 
   return (
     <group

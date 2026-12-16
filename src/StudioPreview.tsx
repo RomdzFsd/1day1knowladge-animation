@@ -64,13 +64,86 @@ export const StudioPreview: React.FC = () => {
   const professorAnimations: Animation[] = ['idle', 'talk', 'explain'];
   const buddyAnimations: Animation[] = ['idle', 'talk', 'react'];
 
-  const professorAnimation =
-    professorAction?.animation ??
-    professorAnimations[Math.floor(frame / 90) % professorAnimations.length];
+  const professorBaseIndex =
+    Math.floor(frame / 90) % professorAnimations.length;
+  const buddyBaseIndex =
+    Math.floor(frame / 90) % buddyAnimations.length;
 
+  const professorBaseAnimation = professorAnimations[professorBaseIndex];
+  const buddyBaseAnimation = buddyAnimations[buddyBaseIndex];
+
+  const professorAnimation =
+    professorAction?.animation ?? professorBaseAnimation;
   const buddyAnimation =
-    buddyAction?.animation ??
-    buddyAnimations[Math.floor(frame / 90) % buddyAnimations.length];
+    buddyAction?.animation ?? buddyBaseAnimation;
+
+  const professorActiveEvent = activeInteractions.find(
+    (event) => event.character === 'professor',
+  );
+  const buddyActiveEvent = activeInteractions.find(
+    (event) => event.character === 'buddy',
+  );
+
+  const professorEndingEvent = interactionEvents.find(
+    (event) =>
+      event.character === 'professor' &&
+      frame >= event.startFrame + event.duration &&
+      frame < event.startFrame + event.duration + 12,
+  );
+  const buddyEndingEvent = interactionEvents.find(
+    (event) =>
+      event.character === 'buddy' &&
+      frame >= event.startFrame + event.duration &&
+      frame < event.startFrame + event.duration + 12,
+  );
+
+  const professorTransitionFrom = professorActiveEvent
+    ? professorAnimations[
+        (Math.floor((professorActiveEvent.startFrame - 1) / 90) %
+          professorAnimations.length +
+          professorAnimations.length) %
+          professorAnimations.length
+      ]
+    : professorEndingEvent
+      ? professorEndingEvent.animation
+      : frame >= 90 && frame % 90 < 12
+        ? professorAnimations[
+            (professorBaseIndex - 1 + professorAnimations.length) %
+              professorAnimations.length
+          ]
+        : professorAnimation;
+
+  const buddyTransitionFrom = buddyActiveEvent
+    ? buddyAnimations[
+        (Math.floor((buddyActiveEvent.startFrame - 1) / 90) %
+          buddyAnimations.length +
+          buddyAnimations.length) %
+          buddyAnimations.length
+      ]
+    : buddyEndingEvent
+      ? buddyEndingEvent.animation
+      : frame >= 90 && frame % 90 < 12
+        ? buddyAnimations[
+            (buddyBaseIndex - 1 + buddyAnimations.length) %
+              buddyAnimations.length
+          ]
+        : buddyAnimation;
+
+  const professorTransitionProgress = professorActiveEvent
+    ? (frame - professorActiveEvent.startFrame) / 12
+    : professorEndingEvent
+      ? (frame -
+          (professorEndingEvent.startFrame + professorEndingEvent.duration)) /
+        12
+      : frame % 90 / 12;
+
+  const buddyTransitionProgress = buddyActiveEvent
+    ? (frame - buddyActiveEvent.startFrame) / 12
+    : buddyEndingEvent
+      ? (frame -
+          (buddyEndingEvent.startFrame + buddyEndingEvent.duration)) /
+        12
+      : frame % 90 / 12;
 
   const professorExpressions: Expression[] = [
     'happy',
@@ -137,12 +210,16 @@ export const StudioPreview: React.FC = () => {
           frame={frame}
           expression={professorExpression}
           animation={professorAnimation}
+          transitionFrom={professorTransitionFrom}
+          transitionProgress={professorTransitionProgress}
         />
 
         <Buddy
           frame={frame}
           expression={buddyExpression}
           animation={buddyAnimation}
+          transitionFrom={buddyTransitionFrom}
+          transitionProgress={buddyTransitionProgress}
         />
       </ThreeCanvas>
 
