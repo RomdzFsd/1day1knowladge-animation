@@ -1,3 +1,4 @@
+
 import React from 'react';
 import {
   AbsoluteFill,
@@ -10,45 +11,90 @@ import {ThreeCanvas} from '@remotion/three';
 import {Professor} from './characters/Professor';
 import {Buddy} from './characters/Buddy';
 import {Classroom} from './environments/Classroom';
+import {KnowledgeOrb} from './props/KnowledgeOrb';
+
 import {Expression} from './characters/expressions';
 import {Animation} from './characters/animationTypes';
+import {InteractionEvent} from './characters/interactionTypes';
+import {
+  getActiveInteractions,
+  getCharacterInteraction,
+} from './characters/interactionController';
+
+const interactionEvents: InteractionEvent[] = [
+  {
+    id: 'professor-introduces-orb',
+    startFrame: 90,
+    duration: 120,
+    character: 'professor',
+    animation: 'point',
+    expression: 'happy',
+    prop: 'knowledge-orb',
+  },
+  {
+    id: 'buddy-reacts-to-orb',
+    startFrame: 90,
+    duration: 120,
+    character: 'buddy',
+    animation: 'react',
+    expression: 'surprised',
+    prop: 'knowledge-orb',
+  },
+];
 
 export const StudioPreview: React.FC = () => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
 
-  const animations: Animation[] = [
-    'idle',
-    'walk',
-    'run',
-    'talk',
-    'explain',
-    'point',
-    'jump',
-    'fall',
-    'laugh',
-    'react',
-  ];
+  const activeInteractions = getActiveInteractions(
+    frame,
+    interactionEvents,
+  );
 
-  const animation =
-    animations[Math.floor(frame / 30) % animations.length];
+  const professorAction = getCharacterInteraction(
+    activeInteractions,
+    'professor',
+  );
 
-  const expressions: Expression[] = [
+  const buddyAction = getCharacterInteraction(
+    activeInteractions,
+    'buddy',
+  );
+
+  const professorAnimations: Animation[] = ['idle', 'talk', 'explain'];
+  const buddyAnimations: Animation[] = ['idle', 'talk', 'react'];
+
+  const professorAnimation =
+    professorAction?.animation ??
+    professorAnimations[Math.floor(frame / 90) % professorAnimations.length];
+
+  const buddyAnimation =
+    buddyAction?.animation ??
+    buddyAnimations[Math.floor(frame / 90) % buddyAnimations.length];
+
+  const professorExpressions: Expression[] = [
     'happy',
-    'surprised',
-    'confused',
     'thinking',
-    'laughing',
-    'sad',
-    'angry',
     'neutral',
   ];
 
-  const expressionIndex = Math.floor(frame / 36) % expressions.length;
+  const buddyExpressions: Expression[] = [
+    'happy',
+    'confused',
+    'neutral',
+  ];
 
-  const professorExpression = expressions[expressionIndex];
+  const professorExpression =
+    professorAction?.expression ??
+    professorExpressions[Math.floor(frame / 90) % professorExpressions.length];
+
   const buddyExpression =
-    expressions[(expressionIndex + 1) % expressions.length];
+    buddyAction?.expression ??
+    buddyExpressions[Math.floor(frame / 90) % buddyExpressions.length];
+
+  const orbVisible = activeInteractions.some(
+    (interaction) => interaction.prop === 'knowledge-orb',
+  );
 
   const titleOpacity = interpolate(
     frame,
@@ -57,7 +103,7 @@ export const StudioPreview: React.FC = () => {
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
-    }
+    },
   );
 
   return (
@@ -79,28 +125,27 @@ export const StudioPreview: React.FC = () => {
         <directionalLight position={[4, 8, 6]} intensity={2.3} />
         <pointLight
           position={[-4, 3, 5]}
-          intensity={1.0}
+          intensity={1}
           color="#FFD8B0"
         />
 
-        {/* Environment: behind the characters */}
         <Classroom />
 
-        {/* Main characters: in front of the classroom */}
+        <KnowledgeOrb frame={frame} visible={orbVisible} />
+
         <Professor
           frame={frame}
           expression={professorExpression}
-          animation={animation}
+          animation={professorAnimation}
         />
 
         <Buddy
           frame={frame}
           expression={buddyExpression}
-          animation={animation}
+          animation={buddyAnimation}
         />
       </ThreeCanvas>
 
-      {/* Opening title */}
       <div
         style={{
           position: 'absolute',
@@ -118,7 +163,6 @@ export const StudioPreview: React.FC = () => {
         DID YOU KNOW?
       </div>
 
-      {/* Character introduction */}
       <div
         style={{
           position: 'absolute',
@@ -136,7 +180,6 @@ export const StudioPreview: React.FC = () => {
         Meet Professor & Buddy!
       </div>
 
-      {/* Channel identity */}
       <div
         style={{
           position: 'absolute',
