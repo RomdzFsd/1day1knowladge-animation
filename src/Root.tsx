@@ -10,8 +10,8 @@ export const Root: React.FC = () => {
         component={StudioPreview}
         durationInFrames={300}
         fps={30}
-        width={1080}
-        height={720}
+        width={720}
+        height={1080}
       />
     </>
   );
