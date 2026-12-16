@@ -9,16 +9,37 @@ import {ThreeCanvas} from '@remotion/three';
 import {Professor} from './characters/Professor';
 import {Buddy} from './characters/Buddy';
 import {mat} from './characters/materials';
+import {Expression} from './characters/expressions';
 
 export const StudioPreview: React.FC = () => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
 
+  const expressions: Expression[] = [
+    'happy',
+    'surprised',
+    'confused',
+    'thinking',
+    'laughing',
+    'sad',
+    'angry',
+    'neutral',
+  ];
+
+  const expressionIndex = Math.floor(frame / 36) % expressions.length;
+
+  const professorExpression = expressions[expressionIndex];
+  const buddyExpression =
+    expressions[(expressionIndex + 1) % expressions.length];
+
   const titleOpacity = interpolate(
     frame,
     [0, 20, 130, 150],
     [0, 1, 1, 0],
-    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}
+    {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }
   );
 
   return (
@@ -38,9 +59,12 @@ export const StudioPreview: React.FC = () => {
       >
         <ambientLight intensity={1.3} />
         <directionalLight position={[4, 8, 6]} intensity={2.3} />
-        <pointLight position={[-4, 3, 5]} intensity={1.0} color="#FFD8B0" />
+        <pointLight
+          position={[-4, 3, 5]}
+          intensity={1.0}
+          color="#FFD8B0"
+        />
 
-        {/* Background decoration */}
         <mesh position={[-2.1, 2.0, -2]} scale={0.65}>
           <sphereGeometry args={[1, 12, 10]} />
           {mat('#6686A5')}
@@ -51,10 +75,16 @@ export const StudioPreview: React.FC = () => {
           {mat('#719BB5')}
         </mesh>
 
-        <Professor frame={frame} />
-        <Buddy frame={frame} />
+        <Professor
+          frame={frame}
+          expression={professorExpression}
+        />
 
-        {/* Floor */}
+        <Buddy
+          frame={frame}
+          expression={buddyExpression}
+        />
+
         <mesh position={[0, -2.35, -1]}>
           <boxGeometry args={[7, 0.16, 2]} />
           {mat('#D8A88B')}

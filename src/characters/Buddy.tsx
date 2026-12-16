@@ -1,11 +1,13 @@
 import React from 'react';
 import {mat, COLORS} from './materials';
+import {ExpressionFace, Expression} from './expressions';
 
 type Props = {
   frame: number;
+  expression?: Expression;
 };
 
-export const Buddy: React.FC<Props> = ({frame}) => {
+export const Buddy: React.FC<Props> = ({frame, expression = 'happy'}) => {
   const bob = Math.sin(frame / 10 + 1) * 0.09;
   const tilt = Math.sin(frame / 17) * 0.10;
   const armWave = Math.sin(frame / 9) * 0.12;
@@ -38,19 +40,8 @@ export const Buddy: React.FC<Props> = ({frame}) => {
         {mat(COLORS.gold)}
       </mesh>
 
-      {/* Eyes */}
-      {[-0.23, 0.23].map((x) => (
-        <mesh key={x} position={[x, 0.58, 0.515]} scale={[0.09, 0.13, 0.06]}>
-          <sphereGeometry args={[1, 14, 12]} />
-          {mat(COLORS.eye)}
-        </mesh>
-      ))}
-
-      {/* Smile */}
-      <mesh position={[0, 0.30, 0.54]} scale={[0.20, 0.07, 0.04]}>
-        <sphereGeometry args={[1, 14, 10]} />
-        {mat('#246B62')}
-      </mesh>
+      {/* Reusable facial expressions */}
+      <ExpressionFace expression={expression} character="buddy" />
 
       {/* Chest panel */}
       <mesh position={[0, -0.36, 0.47]} scale={[0.32, 0.25, 0.07]}>

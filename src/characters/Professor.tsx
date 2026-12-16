@@ -1,18 +1,13 @@
 import React from 'react';
 import {mat, COLORS} from './materials';
+import {ExpressionFace, Expression} from './expressions';
 
 type Props = {
   frame: number;
+  expression?: Expression;
 };
 
-const Eye = ({x}: {x: number}) => (
-  <mesh position={[x, 0.53, 0.575]} scale={[0.085, 0.125, 0.055]}>
-    <sphereGeometry args={[1, 14, 12]} />
-    {mat(COLORS.eye)}
-  </mesh>
-);
-
-export const Professor: React.FC<Props> = ({frame}) => {
+export const Professor: React.FC<Props> = ({frame, expression = 'happy'}) => {
   const bob = Math.sin(frame / 12) * 0.055;
   const wave = Math.sin(frame / 9) * 0.20;
 
@@ -85,19 +80,12 @@ export const Professor: React.FC<Props> = ({frame}) => {
       </mesh>
 
       {/* Eyes */}
-      <Eye x={-0.22} />
-      <Eye x={0.22} />
+      <ExpressionFace expression={expression} character="professor" />
 
       {/* Nose */}
       <mesh position={[0, 0.34, 0.57]} scale={[0.10, 0.12, 0.08]}>
         <sphereGeometry args={[1, 12, 10]} />
         {mat('#EAA77F')}
-      </mesh>
-
-      {/* Mouth */}
-      <mesh position={[0, 0.14, 0.55]} scale={[0.13, 0.055, 0.04]}>
-        <sphereGeometry args={[1, 12, 8]} />
-        {mat('#542D35')}
       </mesh>
 
       {/* Left arm */}
