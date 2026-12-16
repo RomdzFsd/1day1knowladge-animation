@@ -1,0 +1,39 @@
+{
+  "name": "1day1knowladge-animation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "remotion studio src/index.ts",
+    "render:test": "remotion render src/index.ts StudioPreview out/studio-preview.mp4 --frames=0-149 --scale=0.5 --concurrency=1 --gl=swangle",
+    "render": "remotion render src/index.ts StudioPreview out/studio-preview.mp4 --concurrency=1 --gl=angle"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RomdzFsd/1day1knowladge-animation.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/RomdzFsd/1day1knowladge-animation/issues"
+  },
+  "homepage": "https://github.com/RomdzFsd/1day1knowladge-animation#readme",
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2"
+  }
+}
